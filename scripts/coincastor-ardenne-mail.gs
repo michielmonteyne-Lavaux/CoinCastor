@@ -9,8 +9,8 @@
  *     tenzij die er al staat (zelfde familienaam of boekingsnummer in die periode)
  *  4. geeft de mail het label "CoinCastor verwerkt" zodat ze maar één keer verwerkt wordt
  *
- * Het verstuurt niets naar niemand. vandenbulckeg@gmail.com wordt als gast
- * toegevoegd zonder uitnodigingsmail.
+ * Het verstuurt niets naar niemand en voegt geen gasten toe (Greet ziet de
+ * agenda info@coincastor.be zelf).
  *
  * Eerste keer: kies bovenaan de functie "testZonderSchrijven" en klik Uitvoeren.
  * Die toont in het logboek wat het zou doen, zonder iets aan te maken.
@@ -19,7 +19,6 @@
 const CALENDAR_ID = 'info@coincastor.be';
 const TZ = 'Europe/Brussels';
 const LABEL_NAAM = 'CoinCastor verwerkt';
-const GAST = 'vandenbulckeg@gmail.com';
 const LOCATIE = 'Lavaux 18, 4980 Trois-Ponts';
 const ZOEK = 'from:info@ardenneresidences.com subject:Zelfbilling newer_than:60d';
 
@@ -88,9 +87,7 @@ function verwerk_(droog) {
     }
     cal.createEvent(titel, start, einde, {
       description: beschrijving,
-      location: LOCATIE,
-      guests: GAST,
-      sendInvites: false
+      location: LOCATIE
     });
     thread.addLabel(label);
     Logger.log('Aangemaakt: ' + titel);
