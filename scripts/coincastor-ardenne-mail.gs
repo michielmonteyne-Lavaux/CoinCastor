@@ -8,9 +8,12 @@
  *  3. zet de boeking in de agenda info@coincastor.be (15u tot 11u)
  *     tenzij die er al staat (zelfde familienaam of boekingsnummer in die periode)
  *  4. geeft de mail het label "CoinCastor verwerkt" zodat ze maar één keer verwerkt wordt
+ *  5. stuurt elke mail van Ardenne Résidences (aanvragen én zelfbillings) door naar
+ *     michiel.monteyne@gmail.com, zodat de ochtendtaak van Claude ze daar vindt
+ *     (label "CoinCastor-doorgestuurd" = al doorgestuurd)
  *
- * Het verstuurt niets naar niemand en voegt geen gasten toe (Greet ziet de
- * agenda info@coincastor.be zelf).
+ * Het stuurt enkel Ardenne-mails door naar Michiels eigen Gmail en voegt geen
+ * gasten toe aan afspraken (Greet ziet de agenda info@coincastor.be zelf).
  *
  * Eerste keer: kies bovenaan de functie "testZonderSchrijven" en klik Uitvoeren.
  * Die toont in het logboek wat het zou doen, zonder iets aan te maken.
@@ -21,9 +24,25 @@ const TZ = 'Europe/Brussels';
 const LABEL_NAAM = 'CoinCastor verwerkt';
 const LOCATIE = 'Lavaux 18, 4980 Trois-Ponts';
 const ZOEK = 'from:info@ardenneresidences.com subject:Zelfbilling newer_than:60d';
+const DOORSTUUR_NAAR = 'michiel.monteyne@gmail.com';
+const LABEL_DOOR = 'CoinCastor-doorgestuurd';
+const ZOEK_DOOR = 'from:info@ardenneresidences.com newer_than:14d -label:' + LABEL_DOOR;
 
 function verwerkArdenneMails() {
   verwerk_(false);
+  stuurDoor_();
+}
+
+/** Stuurt nieuwe Ardenne-mails door naar Michiels Gmail (elke mail maar één keer). */
+function stuurDoor_() {
+  const label = GmailApp.getUserLabelByName(LABEL_DOOR) || GmailApp.createLabel(LABEL_DOOR);
+  GmailApp.search(ZOEK_DOOR, 0, 50).forEach(thread => {
+    thread.getMessages()
+      .filter(m => /ardenneresidences\.com/i.test(m.getFrom()))
+      .forEach(m => m.forward(DOORSTUUR_NAAR));
+    thread.addLabel(label);
+    Logger.log('Doorgestuurd: ' + thread.getFirstMessageSubject());
+  });
 }
 
 function testZonderSchrijven() {
